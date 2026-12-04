@@ -17,6 +17,11 @@ print(f"DEEPSEEK_API_KEY найден, длина: {len(deepseek_key)}")
 
 TOKEN = bot_token
 client = OpenAI()
+response = client.chat.completions.create(
+    model="meta-llama/Llama-3.3-70B-Instruct",  # начните с этой модели для проверки
+    messages=[{"role": "user", "content": "Привет"}]
+)
+print(response.choices[0].message.content)
 
 # ... дальше функции start, chat, image ...
 
