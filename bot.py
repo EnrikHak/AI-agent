@@ -38,6 +38,24 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         await update.message.reply_text(f"Ошибка: {e}")
 
+async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    prompt = " ".join(context.args)
+    if not prompt:
+        await update.message.reply_text("Использование: /image кот в космосе")
+        return
+    await update.message.reply_text("Генерирую изображение...")
+    url = f"https://image.pollinations.ai/prompt/{prompt}"
+    try:
+        async with aiohttp.ClientSession() as session:
+            async with session.get(url, timeout=60) as resp:
+                if resp.status == 200:
+                    img_data = await resp.read()
+                    await update.message.reply_photo(photo=img_data)
+                else:
+                    await update.message.reply_text("Генерация не удалась, попробуйте позже.")
+    except Exception as e:
+        await update.message.reply_text(f"Ошибка: {e}")
+
 if __name__ == "__main__":
     app = ApplicationBuilder().token(os.environ.get("BOT_TOKEN")).build()
     app.add_handler(CommandHandler("start", start))
