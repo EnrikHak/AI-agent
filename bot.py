@@ -3,6 +3,16 @@ from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 from openai import OpenAI
 
+
+if not bot_token:
+    raise SystemExit("ОШИБКА: переменная BOT_TOKEN не задана на Render!")
+if not deepseek_key:
+    raise SystemExit("ОШИБКА: переменная DEEPSEEK_API_KEY не задана на Render!")
+
+print(f"BOT_TOKEN найден, длина: {len(bot_token)}")
+print(f"DEEPSEEK_API_KEY найден, длина: {len(deepseek_key)}")
+
+
 TOKEN = os.environ.get("BOT_TOKEN")
 client = OpenAI(
     api_key=os.environ.get("DEEPSEEK_API_KEY"),
@@ -10,7 +20,7 @@ client = OpenAI(
 )
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Привет! Я бот с DeepSeek. Напиши что-нибудь.")
+    await update.message.reply_text("Чё как?! Я бот с DeepSeek. Напиши что-нибудь.")
 
 async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_text = update.message.text
