@@ -63,7 +63,7 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     
     await update.message.reply_text("Генерирую изображение...")
-    url = f"https://image.pollinations.ai/prompt/{prompt}"
+    url = f"https://gen.pollinations.ai/image/{prompt}?model=flux"
     
     try:
         async with aiohttp.ClientSession() as session:
