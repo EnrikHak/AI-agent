@@ -25,7 +25,7 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(f"Ошибка: {e}")
 
 if __name__ == "__main__":
-    app = ApplicationBuilder().token(TOKEN).build()
+    app = ApplicationBuilder().token(os.environ.get("BOT_TOKEN")).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat))
     
@@ -34,6 +34,6 @@ if __name__ == "__main__":
     app.run_webhook(
         listen="0.0.0.0",
         port=port,
-        webhook_url=f"{webhook_url}/{TOKEN}",
-        url_path=TOKEN
+        url_path=os.environ.get("BOT_TOKEN"),  # путь может быть токеном или другим значением
+        webhook_url=f"{webhook_url}/{os.environ.get('BOT_TOKEN')}"
     )
