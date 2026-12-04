@@ -76,6 +76,63 @@ async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         await update.message.reply_text(f"Ошибка: {e}")
 
+from telegram import Update
+from telegram.ext import MessageHandler, filters, ContextTypes
+import tempfile
+import os
+from stt_ru import Transcriber
+
+# Инициализируем распознаватель (модель скачается при первом вызове)
+# Рекомендуется инициализировать один раз при запуске
+transcriber = Transcriber()
+
+async def voice_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    voice = update.message.voice
+    if not voice:
+        return
+    
+    await update.message.reply_text("Слушаю голосовое сообщение...")
+    
+    # 1. Скачиваем голосовой файл из Telegram
+    file = await context.bot.get_file(voice.file_id)
+    # Скачиваем во временный файл (Telegram голосовые сообщения обычно в формате .ogg)
+    with tempfile.NamedTemporaryFile(suffix=".ogg", delete=False) as tmp:
+        tmp_path = tmp.name
+    await file.download_to_drive(tmp_path)
+    
+    try:
+        # 2. Распознаём речь в текст
+        # stt-ru может работать с .ogg напрямую (если установлен ffmpeg)
+        # Если ffmpeg не установлен, может потребоваться конвертация, но обычно stt-ru справляется
+        result = transcriber.transcribe(tmp_path)
+        recognized_text = result.text  # Получаем распознанный текст
+        
+        if not recognized_text.strip():
+            await update.message.reply_text("Не удалось распознать речь, попробуйте ещё раз.")
+            return
+        
+        await update.message.reply_text(f"Вы сказали: {recognized_text}\n\nДумаю...")
+        
+        # 3. Передаём распознанный текст в вашу существующую модель ИИ
+        import asyncio
+        loop = asyncio.get_event_loop()
+        resp = await loop.run_in_executor(
+            None,
+            lambda: client.chat.completions.create(
+                model="auto",
+                messages=[{"role": "user", "content": recognized_text}],
+            )
+        )
+        answer = resp.choices[0].message.content
+        await update.message.reply_text(answer)
+        
+    except Exception as e:
+        await update.message.reply_text(f"Ошибка обработки голоса: {e}")
+    finally:
+        # Удаляем временный файл
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+            
 # ========== 4. Запуск приложения (Webhook для Render) ==========
 if __name__ == "__main__":
     app = ApplicationBuilder().token(bot_token).build()
@@ -84,6 +141,7 @@ if __name__ == "__main__":
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("image", image))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat))
+    app.add_handler(MessageHandler(filters.VOICE, voice_handler))
 
     # Получаем порт и внешний URL, которые Render предоставляет автоматически
     port = int(os.environ.get("PORT", 8080))
