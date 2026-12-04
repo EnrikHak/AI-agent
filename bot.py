@@ -5,8 +5,8 @@ from openai import OpenAI
 
 TOKEN = os.environ.get("BOT_TOKEN")
 client = OpenAI(
-    api_key=os.environ.get("sk-6f573797058b44c6b94815939ed29404"),
-    base_url="https://api.deepseek.com"
+    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    base_url="https://api.deepseek.com/v1"
 )
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
