@@ -10,11 +10,11 @@ client = OpenAI(
 )
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Чё как?! Я бот с DeepSeek. Напиши что-нибудь.")
+    await update.message.reply_text("Привет! Я бот с DeepSeek. Напиши что-нибудь.")
 
 async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_text = update.message.text
-    await update.message.reply_text("Щас...")
+    await update.message.reply_text("Думаю...")
     try:
         resp = client.chat.completions.create(
             model="deepseek-chat",
