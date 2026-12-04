@@ -60,6 +60,7 @@ if __name__ == "__main__":
     app = ApplicationBuilder().token(os.environ.get("BOT_TOKEN")).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, chat))
+    app.add_handler(CommandHandler("image", image))
     
     port = int(os.environ.get("PORT", 8080))
     webhook_url = os.environ.get("RENDER_EXTERNAL_URL")
