@@ -1,5 +1,6 @@
 import os
 import aiohttp
+import urllib.parse
 from telegram import Update
 from telegram.ext import (
     ApplicationBuilder,
@@ -56,23 +57,32 @@ async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
     except Exception as e:
         await update.message.reply_text(f"Ошибка модели: {e}")
 
+# Измените в функции image
+
 async def image(update: Update, context: ContextTypes.DEFAULT_TYPE):
     prompt = " ".join(context.args)
     if not prompt:
         await update.message.reply_text("Использование: /image кот в космосе")
         return
-    
     await update.message.reply_text("Генерирую изображение...")
-    url = f"https://gen.pollinations.ai/image/{prompt}?model=flux"
+    
+    # Новый адрес + URL-кодирование
+    encoded_prompt = urllib.parse.quote(prompt)
+    url = f"https://gen.pollinations.ai/image/{encoded_prompt}?model=flux"
+    
+    api_key = os.environ.get("POLLINATIONS_API_KEY")
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(url, timeout=60) as resp:
+            async with session.get(url, headers=headers, timeout=60) as resp:
                 if resp.status == 200:
                     img_data = await resp.read()
                     await update.message.reply_photo(photo=img_data)
                 else:
-                    await update.message.reply_text("Генерация не удалась, попробуйте позже.")
+                    error_text = await resp.text()
+                    await update.message.reply_text(f"Ошибка генерации: {resp.status}")
+                    print(f"Pollinations error: {error_text[:300]}")
     except Exception as e:
         await update.message.reply_text(f"Ошибка: {e}")
 
