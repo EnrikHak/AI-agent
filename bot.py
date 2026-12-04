@@ -4,6 +4,10 @@ from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, fil
 from openai import OpenAI
 
 
+# --- отладочная проверка переменных окружения ---
+bot_token = os.environ.get("BOT_TOKEN")
+deepseek_key = os.environ.get("DEEPSEEK_API_KEY")
+
 if not bot_token:
     raise SystemExit("ОШИБКА: переменная BOT_TOKEN не задана на Render!")
 if not deepseek_key:
@@ -11,7 +15,7 @@ if not deepseek_key:
 
 print(f"BOT_TOKEN найден, длина: {len(bot_token)}")
 print(f"DEEPSEEK_API_KEY найден, длина: {len(deepseek_key)}")
-
+# --- конец отладочного блока ---
 
 TOKEN = os.environ.get("BOT_TOKEN")
 client = OpenAI(
