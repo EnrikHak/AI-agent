@@ -2,9 +2,8 @@ import os
 from telegram import Update
 from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, filters, ContextTypes
 from openai import OpenAI
+import aiohttp
 
-
-# --- отладочная проверка переменных окружения ---
 bot_token = os.environ.get("BOT_TOKEN")
 deepseek_key = os.environ.get("DEEPSEEK_API_KEY")
 
@@ -15,13 +14,14 @@ if not deepseek_key:
 
 print(f"BOT_TOKEN найден, длина: {len(bot_token)}")
 print(f"DEEPSEEK_API_KEY найден, длина: {len(deepseek_key)}")
-# --- конец отладочного блока ---
 
-TOKEN = os.environ.get("BOT_TOKEN")
+TOKEN = bot_token
 client = OpenAI(
-    api_key=os.environ.get("DEEPSEEK_API_KEY"),
+    api_key=deepseek_key,
     base_url="https://api.deepseek.com/v1"
 )
+
+# ... дальше функции start, chat, image ...
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("Чё как?! Я бот с DeepSeek. Напиши что-нибудь.")
